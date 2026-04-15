@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تدرين شكثر أحبك؟</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff8f9;
+  font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+  direction: rtl;
+  overflow: hidden;
+}
+
+.page {
+  position: relative;
+  width: 100vw;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+canvas#bgc {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.card {
+  position: relative;
+  z-index: 10;
+  background: rgba(255,255,255,0.85);
+  border: 1px solid rgba(255,100,130,0.2);
+  border-radius: 28px;
+  padding: 40px 36px 36px;
+  max-width: 440px;
+  width: 90%;
+  text-align: center;
+  box-shadow: 0 12px 50px rgba(255,100,130,0.12);
+}
+
+.sparkle-row {
+  font-size: 13px;
+  color: rgba(255,100,130,0.45);
+  letter-spacing: 6px;
+  margin-bottom: 12px;
+  animation: fadein 2s ease both;
+}
+
+.heart-icon {
+  font-size: 2.2rem;
+  display: block;
+  margin-bottom: 16px;
+  animation: heartbeat 1.8s ease-in-out infinite;
+}
+
+@keyframes heartbeat {
+  0%,100% { transform: scale(1); }
+  50%      { transform: scale(1.13); }
+}
+
+.question {
+  font-size: 1.4rem;
+  font-weight: 500;
+  color: #5a1a2a;
+  line-height: 1.65;
+  margin-bottom: 28px;
+}
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.btn {
+  background: rgba(255,100,130,0.07);
+  border: 1.5px solid rgba(255,100,130,0.28);
+  border-radius: 50px;
+  padding: 14px 26px;
+  font-size: 1.05rem;
+  color: #8b2240;
+  cursor: pointer;
+  transition: background .2s, transform .15s, border-color .2s;
+  font-family: inherit;
+  font-weight: 500;
+}
+.btn:hover {
+  background: rgba(255,100,130,0.18);
+  border-color: rgba(255,100,130,0.55);
+  transform: scale(1.025);
+}
+.btn:active { transform: scale(0.975); }
+
+.response-box {
+  display: none;
+  margin-top: 22px;
+  padding: 18px 22px;
+  background: rgba(255,80,110,0.07);
+  border-radius: 18px;
+  border: 1px solid rgba(255,100,130,0.2);
+  font-size: 1.08rem;
+  color: #7a1530;
+  line-height: 1.75;
+  animation: pop-in .4s cubic-bezier(.34,1.56,.64,1) both;
+}
+
+.sub-choices {
+  display: none;
+  flex-direction: column;
+  gap: 11px;
+  margin-top: 18px;
+}
+
+.sub-label {
+  font-size: 0.9rem;
+  color: #aa4466;
+  margin-bottom: 4px;
+}
+
+.btn-sub {
+  background: rgba(255,180,200,0.13);
+  border: 1.5px solid rgba(255,130,160,0.32);
+  border-radius: 50px;
+  padding: 12px 22px;
+  font-size: 0.97rem;
+  color: #993355;
+  cursor: pointer;
+  transition: background .2s, transform .15s;
+  font-family: inherit;
+  font-weight: 500;
+}
+.btn-sub:hover {
+  background: rgba(255,130,160,0.26);
+  transform: scale(1.025);
+}
+.btn-sub:active { transform: scale(0.975); }
+
+.final-msg {
+  display: none;
+  font-size: 1.08rem;
+  color: #7a1530;
+  line-height: 1.8;
+  margin-top: 18px;
+  padding: 16px 20px;
+  background: rgba(255,220,230,0.25);
+  border-radius: 16px;
+  animation: pop-in .5s cubic-bezier(.34,1.56,.64,1) both;
+}
+
+@keyframes pop-in {
+  from { opacity:0; transform: scale(.92) translateY(10px); }
+  to   { opacity:1; transform: none; }
+}
+
+@keyframes fadein {
+  from { opacity:0; }
+  to   { opacity:1; }
+}
+</style>
+</head>
+<body>
+
+<div class="page">
+  <canvas id="bgc"></canvas>
+
+  <div class="card">
+    <div class="sparkle-row">· · · · ·</div>
+    <span class="heart-icon">❤️</span>
+
+    <div class="question">تدرين شكثر أحبك؟</div>
+
+    <div class="choices" id="choices1">
+      <button class="btn" onclick="onYes()">أي</button>
+      <button class="btn" onclick="onNo()">لا</button>
+    </div>
+
+    <div class="response-box" id="resp-yes">
+      شطوره 🌸
+      <div class="sub-choices" id="sub-yes">
+        <div class="sub-label">...</div>
+        <button class="btn-sub" onclick="onSubA()">ماله قد ولا نهايه؟</button>
+        <button class="btn-sub" onclick="onSubB()">ماله نهايه ولا قد؟</button>
+      </div>
+    </div>
+
+    <div class="response-box" id="resp-no">
+      ابو شكلك هذا كله ما ملى عينك 
+    </div>
+
+    <div class="final-msg" id="final-a"></div>
+  </div>
+</div>
+
+<script>
+function onYes() {
+  document.getElementById('choices1').style.display = 'none';
+  const r = document.getElementById('resp-yes');
+  r.style.display = 'block';
+  setTimeout(() => {
+    const s = document.getElementById('sub-yes');
+    s.style.display = 'flex';
+  }, 700);
+}
+
+function onNo() {
+  document.getElementById('choices1').style.display = 'none';
+  document.getElementById('resp-no').style.display = 'block';
+}
+
+function onSubA() {
+  document.getElementById('sub-yes').style.display = 'none';
+  const f = document.getElementById('final-a');
+  f.style.display = 'block';
+  f.innerHTML = 'لو بيدي بنيت لك من الورد بيت.. ومن الغيم سقف ومن النجوم زينة..';
+}
+
+function onSubB() {
+  document.getElementById('sub-yes').style.display = 'none';
+  const f = document.getElementById('final-a');
+  f.style.display = 'block';
+  f.innerHTML = 'مذهلة.. تملأ الفضا عطر وتمنّي.. مذهلة.. تملا السما سحر وتغنّي..';
+}
+
+/* ── background canvas ── */
+const canvas = document.getElementById('bgc');
+const ctx = canvas.getContext('2d');
+let W, H, petals = [], motes = [];
+
+function resize() {
+  W = canvas.width  = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+
+function makePetal() {
+  return {
+    x: Math.random() * W,
+    y: -30,
+    r: 8 + Math.random() * 7,
+    rot: Math.random() * Math.PI * 2,
+    vx: (Math.random() - 0.5) * 0.7,
+    vy: 0.5 + Math.random() * 0.9,
+    vr: (Math.random() - 0.5) * 0.04,
+    alpha: 0.55 + Math.random() * 0.35
+  };
+}
+
+function makeMote() {
+  return {
+    x: W * 0.72 + (Math.random() - 0.3) * 160,
+    y: Math.random() * H * 0.55 + 10,
+    r: 1.5 + Math.random() * 2,
+    alpha: 0,
+    life: 0,
+    maxLife: 90 + Math.random() * 80,
+    vx: (Math.random() - 0.5) * 0.4,
+    vy: -0.25 - Math.random() * 0.35
+  };
+}
+
+for (let i = 0; i < 14; i++) {
+  const p = makePetal();
+  p.y = Math.random() * H;
+  petals.push(p);
+}
+for (let i = 0; i < 22; i++) {
+  const m = makeMote();
+  m.life = Math.floor(Math.random() * m.maxLife);
+  motes.push(m);
+}
+
+function drawFlower(cx, cy) {
+  /* stem */
+  ctx.strokeStyle = 'rgba(45,106,79,0.4)';
+  ctx.lineWidth = 5;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(cx, cy + 110);
+  ctx.stroke();
+
+  /* leaf */
+  ctx.fillStyle = 'rgba(58,140,110,0.35)';
+  ctx.beginPath();
+  ctx.moveTo(cx, cy + 65);
+  ctx.quadraticCurveTo(cx + 28, cy + 48, cx + 38, cy + 60);
+  ctx.quadraticCurveTo(cx + 18, cy + 72, cx, cy + 65);
+  ctx.fill();
+
+  /* petals */
+  const petalColors = ['rgba(255,77,109,0.2)', 'rgba(255,107,129,0.16)'];
+  for (let i = 0; i < 6; i++) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate((i * Math.PI * 2) / 6);
+    ctx.fillStyle = petalColors[i % 2];
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(18, -26, 0, -56);
+    ctx.quadraticCurveTo(-18, -26, 0, 0);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  /* center */
+  ctx.fillStyle = 'rgba(255,179,193,0.55)';
+  ctx.beginPath();
+  ctx.arc(cx, cy, 12, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255,77,109,0.45)';
+  ctx.beginPath();
+  ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawShafts() {
+  const ox = W * 0.92, oy = 0;
+
+  const shafts = [
+    { spread: 0.38, alpha: 0.13 },
+    { spread: 0.22, alpha: 0.08 },
+    { spread: 0.12, alpha: 0.05 }
+  ];
+
+  shafts.forEach(s => {
+    const lx = ox - W * s.spread;
+    const grad = ctx.createLinearGradient(ox, oy, lx + (W * s.spread * 0.5), H);
+    grad.addColorStop(0,   `rgba(255,220,100,${s.alpha})`);
+    grad.addColorStop(0.5, `rgba(255,200,60,${s.alpha * 0.5})`);
+    grad.addColorStop(1,   'rgba(255,180,40,0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(ox - 3, oy);
+    ctx.lineTo(ox + 3, oy);
+    ctx.lineTo(ox - W * s.spread * 0.4, H);
+    ctx.lineTo(lx, H);
+    ctx.closePath();
+    ctx.fill();
+  });
+
+  /* glow pool on floor */
+  const gx = ctx.createRadialGradient(W * 0.76, H, 0, W * 0.76, H, W * 0.18);
+  gx.addColorStop(0, 'rgba(255,210,80,0.22)');
+  gx.addColorStop(1, 'transparent');
+  ctx.fillStyle = gx;
+  ctx.beginPath();
+  ctx.ellipse(W * 0.76, H, W * 0.18, H * 0.06, 0, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+let frame = 0;
+
+function loop() {
+  ctx.clearRect(0, 0, W, H);
+
+  drawShafts();
+  drawFlower(W * 0.5, H * 0.72);
+
+  frame++;
+  if (frame % 50 === 0) petals.push(makePetal());
+
+  /* falling petals */
+  petals.forEach(p => {
+    p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rot);
+    ctx.globalAlpha = p.alpha * Math.min(1, (H - p.y) / 80);
+    ctx.fillStyle = '#ff6b81';
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(p.r, -p.r * 1.6, 0, -p.r * 3.2);
+    ctx.quadraticCurveTo(-p.r, -p.r * 1.6, 0, 0);
+    ctx.fill();
+    ctx.restore();
+    ctx.globalAlpha = 1;
+  });
+  petals = petals.filter(p => p.y < H + 50);
+
+  /* dust motes in shaft */
+  motes.forEach((m, i) => {
+    m.x += m.vx; m.y += m.vy; m.life++;
+    const t = m.life / m.maxLife;
+    const a = t < 0.2 ? t / 0.2 : t > 0.8 ? (1 - t) / 0.2 : 1;
+    ctx.globalAlpha = a * 0.65;
+    ctx.fillStyle = 'rgba(255,220,120,1)';
+    ctx.beginPath();
+    ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    if (m.life >= m.maxLife) {
+      motes[i] = makeMote();
+    }
+  });
+
+  requestAnimationFrame(loop);
+}
+
+window.addEventListener('resize', resize);
+resize();
+loop();
+</script>
+</body>
+</html>
